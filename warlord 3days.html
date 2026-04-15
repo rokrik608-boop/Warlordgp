@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WARLORDS | Game Task Bounty</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f0a 0%, #0b1a0b 100%);
+            min-height: 100vh;
+            color: #f0f0f0;
+        }
+
+        /* age gate modal (16+ alert) */
+        .age-gate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .age-card {
+            background: #1e1e1e;
+            max-width: 420px;
+            width: 90%;
+            border-radius: 40px;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            border: 3px solid #ff3366;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            animation: pulse 1.2s infinite;
+        }
+
+        .age-card img {
+            width: 100px;
+            margin-bottom: 1rem;
+        }
+
+        .age-badge {
+            background: linear-gradient(135deg, #dc143c, #b91c1c);
+            color: white;
+            font-weight: bold;
+            font-size: 2.5rem;
+            padding: 0.5rem;
+            border-radius: 80px;
+            display: inline-block;
+            width: 100px;
+            height: 100px;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            box-shadow: 0 0 0 4px white;
+        }
+
+        .age-card h2 {
+            color: #ffcc00;
+            margin: 10px 0;
+            font-size: 2rem;
+        }
+
+        .age-card p {
+            margin: 15px 0;
+            color: #ddd;
+        }
+
+        .confirm-age {
+            background: gold;
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 40px;
+            margin-top: 20px;
+            cursor: pointer;
+            color: black;
+            transition: 0.2s;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 #ff3366; }
+            70% { box-shadow: 0 0 0 10px rgba(255,51,102,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,51,102,0); }
+        }
+
+        /* main app wrapper (hidden until age confirm) */
+        .app-wrapper {
+            display: none;
+        }
+
+        /* layout with sidebar */
+        .main-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* sidebar */
+        .sidebar {
+            width: 280px;
+            background: #0c1a0c;
+            border-right: 2px solid #b8860b;
+            backdrop-filter: blur(4px);
+            transition: transform 0.3s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            transform: translateX(0);
+            overflow-y: auto;
+            background: #0a0f0a;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+        }
+
+        .sidebar.closed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            background: #00000066;
+            border-bottom: 2px solid gold;
+        }
+
+        .sidebar-header h2 {
+            color: gold;
+            text-shadow: 0 0 5px #ff9900;
+            letter-spacing: 2px;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .sidebar nav ul li {
+            padding: 14px 24px;
+            margin: 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #e0e0e0;
+        }
+
+        .sidebar nav ul li:hover, .sidebar nav ul li.active {
+            background: #b8860b;
+            color: black;
+            box-shadow: 0 2px 12px gold;
+        }
+
+        .toggle-sidebar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            background: #b22222;
+            border: none;
+            font-size: 28px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 10px black;
+        }
+
+        .content-area {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px 25px;
+            transition: margin 0.3s;
+        }
+
+        .sidebar.closed + .content-area {
+            margin-left: 0;
+        }
+
+        /* Cards & UI */
+        .dashboard-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 6px solid hotpink;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .game-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 25px 0;
+            justify-content: center;
+        }
+
+        .game-item {
+            background: #111;
+            border-radius: 24px;
+            padding: 12px;
+            text-align: center;
+            width: 110px;
+            transition: 0.2s;
+            border: 1px solid gold;
+        }
+
+        .game-item img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .game-item span {
+            display: block;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #ffcc88;
+        }
+
+        button, .btn {
+            background: #ff3366;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+
+        button.success {
+            background: #2e7d32;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border-radius: 40px;
+            border: none;
+            background: #2a2a2a;
+            color: white;
+            margin: 6px 0;
+            width: 100%;
+        }
+
+        .flex-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .balance-badge {
+            background: gold;
+            color: black;
+            padding: 8px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #0b0f0b;
+            margin-top: 50px;
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 2px solid maroon;
+            border-radius: 40px 40px 0 0;
+            color: #aaa;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #222;
+            border-left: 6px solid gold;
+            padding: 12px 20px;
+            border-radius: 20px;
+            z-index: 300;
+        }
+
+        @media (max-width: 780px) {
+            .sidebar {
+                width: 260px;
+            }
+            .content-area {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+            .sidebar:not(.closed) {
+                transform: translateX(0);
+            }
+            .toggle-sidebar {
+                left: 10px;
+                top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- AGE GATE MODAL (16+ red white design) -->
+<div id="ageGate" class="age-gate">
+    <div class="age-card">
+        <div class="age-badge">16+</div>
+        <h2>🔞 AGE VERIFICATION</h2>
+        <p style="color:#ffaa66">GAMER CONTENT ONLY — MUST BE 16 OR OLDER</p>
+        <div style="background:white; width:80px; height:80px; margin:10px auto; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#dc143c;">
+            <span style="font-size:48px;">⚠️</span>
+        </div>
+        <p>You confirm that you are at least 16 years old to participate in WARLORDS tasks.</p>
+        <button class="confirm-age" id="confirmAgeBtn">I AM 16+ ✓</button>
+    </div>
+</div>
+
+<div class="app-wrapper" id="appRoot">
+    <button class="toggle-sidebar" id="toggleSidebarBtn">☰</button>
+    <div class="main-layout">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>⚔️ WARLORDS</h2>
+                <p style="font-size:12px;">bounty arena</p>
+            </div>
+            <nav>
+                <ul>
+                    <li data-nav="dashboard">🏠 Dashboard</li>
+                    <li data-nav="upload">🎮 Upload Video</li>
+                    <li data-nav="withdrawals">💰 Withdrawals</li>
+                    <li data-nav="profile">👤 Profile</li>
+                    <li data-nav="myvideos">📼 Uploaded Videos</li>
+                    <li data-nav="about">ℹ️ About Site</li>
+                    <li data-nav="logout">🚪 Logout</li>
+                </ul>
+            </nav>
+        </div>
+        <div class="content-area" id="mainContent">
+            <!-- dynamic content loads here -->
+            <div id="dynamicPanel">Loading...</div>
+            <footer>
+                <p>© WARLORDS — Game Task Platform | Secure Withdrawal (3-day process) | 16+ Only</p>
+                <p style="margin-top:8px;">🎮 FreeFire | COD:M | PUBG | Blood Strike | Warzone | Delta Force</p>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================== CONFIG & CONSTANTS ========================
+    // PARTNER CODE (hidden in JS, not shown on UI)
+    const PARTNER_SIGNUP_CODE = "WARLORD-PARTNER-2025";
+    // VIDEO TASK REWARD CODE (to claim 1000 naira per video)
+    const VIDEO_CLAIM_CODE = "GAMER1000";
+    
+    // storage keys
+    const STORAGE_USERS = "warlords_users";
+    const STORAGE_DEVICE_MAP = "warlords_device_map";    // deviceId -> username
+    const STORAGE_CURRENT_USER = "warlords_current";
+    const DEVICE_ID_KEY = "warlords_device_id";
+    
+    // Helper: generate / retrieve device fingerprint
+    function getDeviceId() {
+        let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+        if (!deviceId) {
+            deviceId = 'device_' + Math.random().toString(36).substr(2, 16) + '_' + Date.now();
+            localStorage.setItem(DEVICE_ID_KEY, deviceId);
+        }
+        return deviceId;
+    }
+    
+    // user database interface
+    let usersDB = [];
+    function loadUsers() {
+        const stored = localStorage.getItem(STORAGE_USERS);
+        if(stored) usersDB = JSON.parse(stored);
+        else usersDB = [];
+    }
+    function saveUsers() {
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(usersDB));
+    }
+    function getDeviceMap() {
+        const raw = localStorage.getItem(STORAGE_DEVICE_MAP);
+        return raw ? JSON.parse(raw) : {};
+    }
+    function saveDeviceMap(map) {
+        localStorage.setItem(STORAGE_DEVICE_MAP, JSON.stringify(map));
+    }
+    
+    // current session user
+    let currentUser = null;
+    
+    // helper to find user by username
+    function findUserByUsername(username) {
+        return usersDB.find(u => u.username === username);
+    }
+    
+    // create new user
+    function registerUser(username, password, dob, partnerCode) {
+        // device lock: only one account per device
+        const deviceId = getDeviceId();
+        const deviceMap = getDeviceMap();
+        if(deviceMap[deviceId]) {
+            return { success: false, error: "This device already has a registered WARLORDS account. Multiple accounts per device are forbidden." };
+        }
+        if(partnerCode !== PARTNER_SIGNUP_CODE) {
+            return { success: false, error: "Invalid partner code. Access denied." };
+        }
+        if(username !== username.toUpperCase()) {
+            return { success: false, error: "Username must be in ALL CAPITAL LETTERS (uppercase)." };
+        }
+        if(findUserByUsername(username)) {
+            return { success: false, error: "Username already exists." };
+        }
+        // age validation: 16+
+        const birthDate = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if(m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+        if(age < 16) {
+            return { success: false, error: "You must be at least 16 years old." };
+        }
+        const newUser = {
+            username,
+            password,
+            dob,
+            balance: 0,
+            totalEarned: 0,
+            uploadedVideos: [],   // each: { id, fileName, game, dateUploaded, rewardClaimed, rewardCodeUsed, claimDate }
+            withdrawalRequests: [], // { amount, bankDetails, status, requestedDate, processedDate }
+            createdAt: new Date().toISOString()
+        };
+        usersDB.push(newUser);
+        saveUsers();
+        // bind device to this username
+        deviceMap[deviceId] = username;
+        saveDeviceMap(deviceMap);
+        return { success: true, user: newUser };
+    }
+    
+    function loginUser(username, password) {
+        const user = findUserByUsername(username);
+        if(!user || user.password !== password) return { success: false, error: "Invalid credentials" };
+        const deviceId = getDeviceId();
+        const deviceMap = getDeviceMap();
+        if(deviceMap[deviceId] && deviceMap[deviceId] !== username) {
+            return { success: false, error: "This device is locked to another account. One device per user strictly." };
+        }
+        // if device not mapped yet (older signup) we map now for consistency
+        if(!deviceMap[deviceId]) {
+            deviceMap[deviceId] = username;
+            saveDeviceMap(deviceMap);
+        }
+        return { success: true, user };
+    }
+    
+    function saveCurrentUserSession(username) {
+        if(username) localStorage.setItem(STORAGE_CURRENT_USER, username);
+        else localStorage.removeItem(STORAGE_CURRENT_USER);
+    }
+    
+    function getCurrentUserFromSession() {
+        const name = localStorage.getItem(STORAGE_CURRENT_USER);
+        if(name) return findUserByUsername(name);
+        return null;
+    }
+    
+    function updateUserData(updatedUser) {
+        const idx = usersDB.findIndex(u => u.username === updatedUser.username);
+        if(idx !== -1) usersDB[idx] = updatedUser;
+        saveUsers();
+        if(currentUser && currentUser.username === updatedUser.username) currentUser = updatedUser;
+    }
+    
+    // claim reward for specific video (by video id)
+    function claimVideoReward(videoId, inputCode, username) {
+        const user = findUserByUsername(username);
+        if(!user) return { success: false, error: "User error" };
+        if(inputCode !== VIDEO_CLAIM_CODE) return { success: false, error: "Invalid task code. Use correct code from partner app." };
+        const video = user.uploadedVideos.find(v => v.id === videoId);
+        if(!video) return { success: false, error: "Video not found" };
+        if(video.rewardClaimed) return { success: false, error: "Reward already claimed for this video." };
+        // credit 1000 naira
+        video.rewardClaimed = true;
+        video.rewardCodeUsed = inputCode;
+        video.claimDate = new Date().toISOString();
+        user.balance += 1000;
+        user.totalEarned += 1000;
+        updateUserData(user);
+        return { success: true, message: "₦1000 credited! Wait 3 days to withdraw funds (withdrawal processing delay)." };
+    }
+    
+    function addUploadedVideo(username, fileName, gameType) {
+        const user = findUserByUsername(username);
+        if(!user) return null;
+        const newVideo = {
+            id: Date.now() + Math.random().toString(36),
+            fileName,
+            game: gameType,
+            dateUploaded: new Date().toISOString(),
+            rewardClaimed: false,
+            rewardCodeUsed: null,
+            claimDate: null
+        };
+        user.uploadedVideos.unshift(newVideo);
+        updateUserData(user);
+        return newVideo;
+    }
+    
+    // withdrawal request: after 3 days real simulation
+    function requestWithdrawal(username, amount, bankAccount, bankName) {
+        const user = findUserByUsername(username);
+        if(!user) return { success: false, error: "User not found" };
+        if(amount <= 0 || amount > user.balance) return { success: false, error: "Insufficient balance or invalid amount" };
+        const requestObj = {
+            id: Date.now(),
+            amount: amount,
+            bankDetails: { bankName, accountNumber: bankAccount },
+            status: "pending",   // pending -> after 3 days -> completed
+            requestedDate: new Date().toISOString(),
+            processedDate: null
+        };
+        user.withdrawalRequests.push(requestObj);
+        // we do not deduct balance now; we will simulate after 3 days on login/withdraw check
+        updateUserData(user);
+        return { success: true, message: "Withdrawal request submitted. Funds will be transferred to your bank after 3 days (processing)." };
+    }
+    
+    // process pending withdrawals (check if 3 days passed)
+    function processPendingWithdrawals(username) {
+        const user = findUserByUsername(username);
+        if(!user) return;
+        let changed = false;
+        const now = new Date();
+        for(let req of user.withdrawalRequests) {
+            if(req.status === "pending") {
+                const reqDate = new Date(req.requestedDate);
+                const diffDays = (now - reqDate) / (1000 * 3600 * 24);
+                if(diffDays >= 3) {
+                    req.status = "completed";
+                    req.processedDate = now.toISOString();
+                    // deduct balance
+                    user.balance -= req.amount;
+                    if(user.balance < 0) user.balance = 0;
+                    changed = true;
+                }
+            }
+        }
+        if(changed) updateUserData(user);
+    }
+    
+    // ======================== UI RENDERING ========================
+    let currentNav = "dashboard";
+    const contentDiv = document.getElementById("dynamicPanel");
+    
+    function renderSidebarActive() {
+        document.querySelectorAll('.sidebar nav ul li').forEach(li => {
+            const navVal = li.getAttribute('data-nav');
+            if(navVal === currentNav) li.classList.add('active');
+            else li.classList.remove('active');
+        });
+    }
+    
+    function renderDashboard() {
+        if(!currentUser) return;
+        processPendingWithdrawals(currentUser.username);
+        const videosCount = currentUser.uploadedVideos.length;
+        const claimedCount = currentUser.uploadedVideos.filter(v => v.rewardClaimed).length;
+        const pendingWithdraw = currentUser.withdrawalRequests.filter(w => w.status === "pending").length;
+        return `
+            <div class="dashboard-card">
+                <h2 style="color:gold">🏆 WARLORD DASHBOARD</h2>
+                <div style="display:flex; gap:20px; flex-wrap:wrap; margin:20px 0">
+                    <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>💰 Balance</span><h2>₦${currentUser.balance.toLocaleString()}</h2></div>
+                                        <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>🎬 Total Videos</span><h2>${videosCount}</h2></div>
+                    <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>✅ Claimed Tasks</span><h2>${claimedCount}</h2></div>
+                    <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>⏳ Pending Withdrawals</span><h2>${pendingWithdraw}</h2></div>
+                </div>
+                <p style="color:#ddd;">⭐ Earn ₦1000 per valid gameplay video (use correct video claim code). Withdrawals take 3 days to bank.</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>🔥 Featured Games</h3>
+                <div class="game-gallery">
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/ffaa33?text=FF" alt="FreeFire"><span>Free Fire</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/3399ff?text=CODM" alt="COD:M"><span>Call of Duty</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/66cc66?text=PUBG" alt="PUBG"><span>PUBG Mobile</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/cc3333?text=BS" alt="BloodStrike"><span>Blood Strike</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/ff9933?text=WZ" alt="Warzone"><span>Warzone</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/33ccff?text=DF" alt="DeltaForce"><span>Delta Force</span></div>
+                </div>
+            </div>
+        `;
+    }
+    
+    function renderUploadVideo() {
+        return `
+            <div class="dashboard-card">
+                <h2>🎥 Upload Gameplay & Earn ₦1000</h2>
+                <p style="margin-bottom:10px;">Select game, upload video from device, then use <strong style="color:hotpink">TASK CODE</strong> to claim reward.</p>
+                <div class="flex-form">
+                    <select id="gameSelectUpload">
+                        <option value="Free Fire">Free Fire</option>
+                        <option value="Call of Duty Mobile">Call of Duty Mobile</option>
+                        <option value="PUBG Mobile">PUBG Mobile</option>
+                        <option value="Blood Strike">Blood Strike</option>
+                        <option value="War Zone">War Zone</option>
+                        <option value="Delta Force">Delta Force</option>
+                    </select>
+                    <input type="file" id="videoFileUpload" accept="video/*">
+                    <button id="uploadVideoBtn" class="btn">📤 Upload Video (store metadata)</button>
+                    <div id="uploadMessage"></div>
+                    <hr>
+                    <h3>💰 Claim Reward on Uploaded Video</h3>
+                    <p>After upload, paste Video Claim Code: <span style="background:#333; padding:4px 8px;">GAMER1000</span> (hidden code from partner)</p>
+                    <input type="text" id="videoClaimCode" placeholder="Enter video task code">
+                    <button id="claimRewardBtn" class="success">✅ Claim ₦1000 for last video</button>
+                </div>
+                <p class="balance-badge" style="margin-top:15px;">💡 Note: each video reward can be claimed only once.</p>
+            </div>
+        `;
+    }
+    
+    function renderWithdrawals() {
+        if(!currentUser) return "<p>error</p>";
+        processPendingWithdrawals(currentUser.username);
+        let pendingHtml = `<h3>Withdrawal requests</h3><ul>`;
+        currentUser.withdrawalRequests.forEach(w => {
+            pendingHtml += `<li>₦${w.amount} - ${w.status} (requested: ${new Date(w.requestedDate).toLocaleDateString()})</li>`;
+        });
+        pendingHtml += `</ul>`;
+        return `
+            <div class="dashboard-card">
+                <h2>💸 Withdraw Funds</h2>
+                <p>Balance: ₦${currentUser.balance}. Minimum withdrawal ₦1000. After request, funds sent to bank within 3 days.</p>
+                <div class="flex-form">
+                    <input type="number" id="withdrawAmount" placeholder="Amount (NGN)">
+                    <input type="text" id="bankName" placeholder="Bank Name">
+                    <input type="text" id="accountNumber" placeholder="Account Number">
+                    <button id="requestWithdrawBtn">Request Withdrawal</button>
+                </div>
+                <div id="withdrawMsg"></div>
+                <hr>
+                <h3>📋 Withdrawal History</h3>
+                ${pendingHtml}
+            </div>
+        `;
+    }
+    
+    function renderProfile() {
+        return `
+            <div class="dashboard-card">
+                <h2>👤 WARLORD Profile</h2>
+                <p><strong>Username:</strong> ${currentUser.username}</p>
+                <p><strong>Date of Birth:</strong> ${currentUser.dob}</p>
+                <p><strong>Total Earned:</strong> ₦${currentUser.totalEarned}</p>
+                <p><strong>Account Balance:</strong> ₦${currentUser.balance}</p>
+                <p><strong>Member since:</strong> ${new Date(currentUser.createdAt).toDateString()}</p>
+                <p><span style="background:maroon; padding:4px 12px; border-radius:40px;">Device-locked: secure</span></p>
+            </div>
+        `;
+    }
+    
+    function renderUploadedVideos() {
+        if(!currentUser) return "";
+        let videoList = `<h2>Your Uploads & Reward status</h2>`;
+        if(currentUser.uploadedVideos.length === 0) videoList += `<p>No videos uploaded yet. Post a task video!</p>`;
+        currentUser.uploadedVideos.forEach(vid => {
+            videoList += `
+                <div style="background:#151f15; margin:12px 0; padding:16px; border-radius:28px;">
+                    <strong>🎬 ${vid.fileName}</strong> | Game: ${vid.game}<br>
+                    Uploaded: ${new Date(vid.dateUploaded).toLocaleString()}<br>
+                    Reward claimed: ${vid.rewardClaimed ? "✅ Yes (₦1000)" : "❌ Not claimed"} 
+                    ${!vid.rewardClaimed ? `<button class="claimSingleBtn" data-id="${vid.id}" style="margin-left:10px; background:#b8860b;">Claim now</button>` : ''}
+                </div>
+            `;
+        });
+        return `<div class="dashboard-card">${videoList}</div>`;
+    }
+    
+    function renderAbout() {
+        return `<div class="dashboard-card">
+            <h2>⚔️ About WARLORDS</h2>
+            <p>Earn ₦1000 per gaming video submission (FreeFire, COD:M, PUBG, Blood Strike, Warzone, Delta Force). Post your epic gameplay, verify with task code, and withdraw after 3 days processing. Only 16+ allowed. One account per device ensures fair play.</p>
+            <p>🎮 Partner Code required for signup (provided by official app). Video claim code: GAMER1000</p>
+            <p>📌 Withdrawals are manually processed within 3 days to your bank.</p>
+        </div>`;
+    }
+    
+    function renderAuthScreen() {
+        return `
+            <div class="dashboard-card" style="max-width:500px; margin:auto;">
+                <h2 style="color:gold">🔐 WARLORDS ACCESS</h2>
+                <div id="authTabs">
+                    <button id="showSignupBtn" style="background:maroon;">SIGN UP</button>
+                    <button id="showSigninBtn" style="background:#2e5c2e;">SIGN IN</button>
+                </div>
+                <div id="authFormContainer">
+                    <!-- signup form default -->
+                </div>
+                <div id="authMessage"></div>
+            </div>
+        `;
+    }
+    
+    function attachAuthEvents() {
+        const container = document.getElementById("authFormContainer");
+        if(!container) return;
+        function showSignup() {
+            container.innerHTML = `
+                <div class="flex-form">
+                    <input type="text" id="signupUsername" placeholder="USERNAME (ALL CAPS)" required>
+                    <input type="password" id="signupPassword" placeholder="Password">
+                    <input type="date" id="signupDob" placeholder="Date of Birth (YYYY-MM-DD)">
+                    <input type="text" id="partnerCode" placeholder="Partner Code (from app)">
+                    <button id="doSignupBtn">CREATE ACCOUNT</button>
+                </div>
+            `;
+            document.getElementById("doSignupBtn")?.addEventListener("click", () => {
+                const uname = document.getElementById("signupUsername").value.trim();
+                const pwd = document.getElementById("signupPassword").value;
+                const dob = document.getElementById("signupDob").value;
+                const pcode = document.getElementById("partnerCode").value;
+                const res = registerUser(uname, pwd, dob, pcode);
+                const msgDiv = document.getElementById("authMessage");
+                if(res.success) {
+                    msgDiv.innerHTML = `<span style="color:lightgreen;">✅ Signup success! Please sign in.</span>`;
+                    showSignin();
+                } else {
+                    msgDiv.innerHTML = `<span style="color:red;">❌ ${res.error}</span>`;
+                }
+            });
+        }
+        function showSignin() {
+            container.innerHTML = `
+                <div class="flex-form">
+                    <input type="text" id="loginUsername" placeholder="Username">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                    <button id="doSigninBtn">LOGIN</button>
+                </div>
+            `;
+            document.getElementById("doSigninBtn")?.addEventListener("click", () => {
+                const uname = document.getElementById("loginUsername").value.trim();
+                const pwd = document.getElementById("loginPassword").value;
+                const res = loginUser(uname, pwd);
+                if(res.success) {
+                    currentUser = res.user;
+                    saveCurrentUserSession(currentUser.username);
+                    renderMainApp();
+                } else {
+                    document.getElementById("authMessage").innerHTML = `<span style="color:red;">${res.error}</span>`;
+                }
+            });
+        }
+        document.getElementById("showSignupBtn")?.addEventListener("click", showSignup);
+        document.getElementById("showSigninBtn")?.addEventListener("click", showSignin);
+        showSignup();
+    }
+    
+    function renderMainApp() {
+        if(!currentUser) {
+            contentDiv.innerHTML = renderAuthScreen();
+            attachAuthEvents();
+            return;
+        }
+        let html = "";
+        if(currentNav === "dashboard") html = renderDashboard();
+        else if(currentNav === "upload") html = renderUploadVideo();
+        else if(currentNav === "withdrawals") html = renderWithdrawals();
+        else if(currentNav === "profile") html = renderProfile();
+        else if(currentNav === "myvideos") html = renderUploadedVideos();
+        else if(currentNav === "about") html = renderAbout();
+        else if(currentNav === "logout") {
+            currentUser = null;
+            saveCurrentUserSession(null);
+            renderMainApp();
+            return;
+        }
+        contentDiv.innerHTML = html;
+        attachNavSpecificEvents();
+        renderSidebarActive();
+    }
+    
+    function attachNavSpecificEvents() {
+        if(currentNav === "upload") {
+            const uploadBtn = document.getElementById("uploadVideoBtn");
+            if(uploadBtn) uploadBtn.onclick = () => {
+                const fileInput = document.getElementById("videoFileUpload");
+                const game = document.getElementById("gameSelectUpload").value;
+                if(!fileInput.files.length) { alert("Select video file"); return; }
+                const file = fileInput.files[0];
+                const added = addUploadedVideo(currentUser.username, file.name, game);
+                if(added) document.getElementById("uploadMessage").innerHTML = `<span style="color:#7eff7e;">✅ Video metadata saved! Use claim code now.</span>`;
+                else document.getElementById("uploadMessage").innerHTML = `<span style="color:red;">Error</span>`;
+            };
+            const claimBtn = document.getElementById("claimRewardBtn");
+            if(claimBtn) claimBtn.onclick = () => {
+                const code = document.getElementById("videoClaimCode").value;
+                const lastVideo = currentUser.uploadedVideos[0];
+                if(!lastVideo) { alert("No video uploaded yet"); return; }
+                const res = claimVideoReward(lastVideo.id, code, currentUser.username);
+                alert(res.message || res.error);
+                renderMainApp();
+            };
+        }
+        if(currentNav === "withdrawals") {
+            const reqBtn = document.getElementById("requestWithdrawBtn");
+            if(reqBtn) reqBtn.onclick = () => {
+                const amount = parseFloat(document.getElementById("withdrawAmount").value);
+                const bank = document.getElementById("bankName").value;
+                const acc = document.getElementById("accountNumber").value;
+                if(!bank || !acc || isNaN(amount)) alert("Fill all fields");
+                else {
+                    const res = requestWithdrawal(currentUser.username, amount, acc, bank);
+                    alert(res.message || res.error);
+                    renderMainApp();
+                }
+            };
+        }
+        if(currentNav === "myvideos") {
+            document.querySelectorAll(".claimSingleBtn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const vidId = btn.getAttribute("data-id");
+                    const code = prompt("Enter video claim code (GAMER1000):");
+                    if(code === VIDEO_CLAIM_CODE) {
+                        const res = claimVideoReward(vidId, code, currentUser.username);
+                        alert(res.message || res.error);
+                        renderMainApp();
+                    } else alert("Invalid code!");
+                });
+            });
+        }
+    }
+    // nav listeners
+    function initNav() {
+        document.querySelectorAll('.sidebar nav ul li').forEach(li => {
+            li.addEventListener('click', () => {
+                const nav = li.getAttribute('data-nav');
+                if(nav) {
+                    currentNav = nav;
+                    renderMainApp();
+                }
+            });
+        });
+        document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+            document.getElementById("sidebar").classList.toggle("closed");
+        });
+    }
+    
+    // start after age gate
+    document.getElementById("confirmAgeBtn").addEventListener("click", () => {
+        document.getElementById("ageGate").style.display = "none";
+        document.getElementById("appRoot").style.display = "block";
+        loadUsers();
+        const sessionUser = getCurrentUserFromSession();
+        if(sessionUser) {
+            const deviceMap = getDeviceMap();
+            if(deviceMap[getDeviceId()] === sessionUser.username) currentUser = sessionUser;
+            else currentUser = null;
+        }
+        renderMainApp();
+        initNav();
+    });
+    
+    // preload images placeholder info
+    console.log("WARLORDS ready — 16+ gate active");
+</script>
+</body>
+</html>

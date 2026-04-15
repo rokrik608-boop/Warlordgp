@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WARLORDS | Game Bounty Arena</title>
+    <!-- Font Awesome 6 & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1a, #030507);
+            color: #eef2ff;
+            overflow-x: hidden;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e1a2f; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #f0a500; border-radius: 10px; }
+
+        /* MAIN LAYOUT */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR (OPEN/CLOSE) */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100vh;
+            background: #0b0e17ee;
+            backdrop-filter: blur(14px);
+            border-right: 2px solid #f0a500;
+            box-shadow: 6px 0 25px rgba(0,0,0,0.7);
+            transition: left 0.3s ease-in-out;
+            z-index: 1000;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .sidebar.open {
+            left: 0;
+        }
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0a500;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .sidebar-header h3 {
+            font-family: 'Orbitron', monospace;
+            color: #ffd966;
+        }
+        .close-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: #ffb347;
+            cursor: pointer;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 40px;
+            background: #1e1f2c60;
+            margin: 6px 0;
+            transition: 0.2s;
+            cursor: pointer;
+            font-weight: 600;
+            color: #ddd;
+        }
+        .nav-item i { width: 28px; color: #f0a500; }
+        .nav-item:hover { background: #f0a50030; color: #ffdf8c; transform: translateX(5px); }
+        .logout-item { margin-top: auto; border-top: 1px solid #f0a50030; padding-top: 1rem; }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            transition: margin 0.2s;
+            padding: 1.5rem 2rem 2rem 2rem;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #11161fcc;
+            backdrop-filter: blur(6px);
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+            border: 1px solid #f0a50055;
+        }
+        .menu-btn {
+            background: #f0a500;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #0a0a0a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-greeting { font-weight: bold; background: #1e2a2f; padding: 6px 18px; border-radius: 40px; }
+
+        /* Cards & Sections */
+        .section-card {
+            background: #0f131ed9;
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            border: 1px solid #f0a50055;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        .games-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .game-badge {
+            background: #1f1b2e;
+            border-radius: 40px;
+            padding: 6px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            border-left: 3px solid #ff66c0;
+        }
+        .game-badge img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+
+        .btn-primary {
+            background: linear-gradient(95deg, #f0a500, #ff6a00);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #111;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #f0a500;
+            padding: 10px 22px;
+            border-radius: 40px;
+            color: #f0a500;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        input, select, textarea, .fake-input {
+            background: #1e2535;
+            border: 1px solid #f0a50099;
+            padding: 12px 18px;
+            border-radius: 28px;
+            color: white;
+            width: 100%;
+            margin: 8px 0;
+        }
+        .flex-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+        .balance-badge { background: #161e2c; border-radius: 32px; padding: 12px 18px; border-left: 6px solid gold; }
+        .footer {
+            margin-top: 4rem;
+            background: #06090fcc;
+            backdrop-filter: blur(8px);
+            text-align: center;
+            padding: 2rem;
+            border-radius: 28px;
+            font-size: 0.85rem;
+            border-top: 1px solid #f0a500;
+        }
+        .modal-16 {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-card {
+            background: #0f0b16;
+            border: 3px solid #ff3366;
+            border-radius: 48px;
+            text-align: center;
+            padding: 2rem;
+            max-width: 320px;
+            animation: pulse 1s;
+        }
+        .modal-card img { width: 100px; margin-bottom: 1rem; }
+        @keyframes pulse { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .alert-danger { color: #ff8888; }
+        .success { color: #b9ff66; }
+        .video-item { background: #191e2c; border-radius: 24px; padding: 1rem; margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        video { max-width: 180px; border-radius: 20px; background: black; }
+        @media (max-width: 700px) { .main-content { padding: 1rem; } }
+    </style>
+</head>
+<body>
+<div id="ageModal" class="modal-16">
+    <div class="modal-card">
+        <img src="https://cdn-icons-png.flaticon.com/512/2917/2917995.png" alt="16+">
+        <h2 style="color:#ff4d4d;">🔞 AGE VERIFICATION</h2>
+        <p style="color:white;">You must be <strong style="color:#ffaa33;">16 years or older</strong> to join WARLORDS. <br> Gamers only!</p>
+        <button id="confirmAgeBtn" class="btn-primary" style="margin-top:1rem;">I AM 16+ ✔️</button>
+    </div>
+</div>
+
+<div class="app-wrapper">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-skull"></i> WARLORDS</h3>
+            <button class="close-sidebar" id="closeSidebarBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="nav-item" data-nav="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+        <div class="nav-item" data-nav="withdrawals"><i class="fas fa-money-bill-wave"></i> Withdrawals</div>
+        <div class="nav-item" data-nav="profile"><i class="fas fa-user-circle"></i> Profile</div>
+        <div class="nav-item" data-nav="uploaded"><i class="fas fa-video"></i> Uploaded Videos</div>
+        <div class="nav-item" data-nav="about"><i class="fas fa-info-circle"></i> About Site</div>
+        <div class="nav-item" id="downloadAppBtn"><i class="fas fa-download"></i> Download Site App (HTML)</div>
+        <div class="nav-item logout-item" data-nav="logout"><i class="fas fa-sign-out-alt"></i> Logout</div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="top-bar">
+            <button class="menu-btn" id="openSidebarBtn"><i class="fas fa-bars"></i> Menu</button>
+            <div class="user-greeting" id="greetingZone">⚔️ WARRIOR MODE</div>
+        </div>
+
+        <!-- GAMES STRIP (real images) -->
+        <div class="games-strip" id="gameStrip">
+            <!-- dynamic via js but also static -->
+        </div>
+
+        <!-- DYNAMIC ROUTES -->
+        <div id="appRouter"></div>
+        <div class="footer">
+            <p>© 2025 WARLORDS — Elite Gaming Bounties. All trademarks are property of their respective owners.</p>
+            <p><i class="fas fa-shield-alt"></i> Secure Platform | 16+ Only | 3-Day Clearance System</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- CONSTANTS & HARDCODE ----------
+    const PARTNER_CODE = "WARLORD2025";     // code from partner app (hidden in js)
+    const VIDEO_UPLOAD_CODE = "GAME1000";   // code required per video to get 1000 naira
+    const EARN_AMOUNT = 1000;
+
+    // Global state
+    let currentUser = null;          // stores username & data ref
+    let usersDB = [];                // { username, password, dob, deviceId, balance, pendingClear, videos, withdrawalRequests, createdAt }
+    let deviceId = localStorage.getItem("device_id");
+    if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).substring(2) + Date.now(); localStorage.setItem("device_id", deviceId); }
+
+    // Load users from localStorage
+    function loadUsers() { const raw = localStorage.getItem("warlords_users"); if(raw) usersDB = JSON.parse(raw); else usersDB = []; }
+    function saveUsers() { localStorage.setItem("warlords_users", JSON.stringify(usersDB)); }
+
+    // Helper: find user by username
+    function findUser(username) { return usersDB.find(u => u.username === username); }
+    // Device blocking: check if deviceId already linked to any user (except current editing)
+    function isDeviceUsedByOther(excludeUsername = null) {
+        return usersDB.some(u => u.deviceId === deviceId && u.username !== excludeUsername);
+    }
+
+    // update wallet balances based on video clearance (3 days after upload)
+    function updateClearances(username) {
+        const user = findUser(username);
+        if(!user) return;
+        let newlyCleared = 0;
+        const now = Date.now();
+        const threeDays = 3 * 24 * 60 * 60 * 1000;
+        user.videos = user.videos || [];
+        let updated = false;
+        for(let v of user.videos) {
+            if(v.status === 'pending' && v.uploadTimestamp && (now - v.uploadTimestamp) >= threeDays) {
+                v.status = 'cleared';
+                user.balance = (user.balance || 0) + EARN_AMOUNT;
+                newlyCleared += EARN_AMOUNT;
+                updated = true;
+            }
+        }
+        if(updated) saveUsers();
+        return newlyCleared;
+    }
+
+    // Process withdrawals after 3 days: withdrawalRequests array [{amount, dateRequested, status, bankDetails}]
+    function processWithdrawals(username) {
+        const user = findUser(username);
+        if(!user) return;
+        const now = Date.now();
+        const threeDays = 3*24*60*60*1000;
+        let anyProcessed = false;
+        user.withdrawalRequests = user.withdrawalRequests || [];
+        for(let req of user.withdrawalRequests) {
+            if(req.status === 'pending' && (now - req.requestDate) >= threeDays) {
+                req.status = 'completed';
+                anyProcessed = true;
+                // In real scenario transfer to bank; here just mark
+            }
+        }
+        if(anyProcessed) saveUsers();
+    }
+
+    // Render dynamic views
+    let currentView = "dashboard";
+    function renderApp() {
+        if(!currentUser) { renderAuthScreen(); return; }
+        // update clearances and withdrawals every render
+        updateClearances(currentUser.username);
+        processWithdrawals(currentUser.username);
+        const user = findUser(currentUser.username);
+        if(user) currentUser = user;
+        const container = document.getElementById("appRouter");
+        if(currentView === "dashboard") renderDashboard(container);
+        else if(currentView === "withdrawals") renderWithdrawals(container);
+        else if(currentView === "profile") renderProfile(container);
+        else if(currentView === "uploaded") renderUploadedVideos(container);
+        else if(currentView === "about") renderAbout(container);
+        else renderDashboard(container);
+        document.getElementById("greetingZone").innerHTML = `<i class="fas fa-crown"></i> ${currentUser.username} | ₦${(currentUser.balance || 0).toFixed(2)}`;
+    }
+
+    // AUTH SCREEN (signin/signup with age, code, capital second code)
+    function renderAuthScreen() {
+        const container = document.getElementById("appRouter");
+        container.innerHTML = `
+            <div class="section-card">
+                <h2 style="color:#f0a500;"><i class="fas fa-helmet-battle"></i> JOIN THE LEGION</h2>
+                <div class="flex-row" style="justify-content:space-between; margin: 1rem 0;">
+                    <button id="showSignupBtn" class="btn-primary">SIGN UP</button>
+                    <button id="showLoginBtn" class="btn-outline">LOGIN</button>
+                </div>
+                <div id="authFormContainer">
+                    <!-- default signup -->
+                </div>
+            </div>
+        `;
+        let activeForm = "signup";
+        function loadForm() {
+            const formDiv = document.getElementById("authFormContainer");
+            if(activeForm === "signup") {
+                formDiv.innerHTML = `
+                    <h3>⚡ NEW RECRUIT</h3>
+                    <input type="text" id="signupUsername" placeholder="USERNAME (must be UPPERCASE)" autocomplete="off">
+                    <input type="password" id="signupPassword" placeholder="PASSWORD">
+                    <input type="date" id="signupDob" placeholder="Date of Birth">
+                    <input type="text" id="partnerCode" placeholder="PARTNER APP CODE">
+                    <input type="text" id="capitalSecondCode" placeholder="SECOND CODE (Username in CAPS again)">
+                    <button id="doSignupBtn" class="btn-primary">✔️ ENLIST & EARN</button>
+                    <p id="authMsg" class="alert-danger"></p>
+                `;
+            } else {
+                formDiv.innerHTML = `
+                    <h3>🔐 RETURNING WARRIOR</h3>
+                    <input type="text" id="loginUsername" placeholder="Username">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                    <button id="doLoginBtn" class="btn-primary">ENTER ARENA</button>
+                    <p id="authMsg" class="alert-danger"></p>
+                `;
+            }
+            attachAuthEvents();
+        }
+        document.getElementById("showSignupBtn")?.addEventListener("click", () => { activeForm = "signup"; loadForm(); });
+        document.getElementById("showLoginBtn")?.addEventListener("click", () => { activeForm = "login"; loadForm(); });
+        loadForm();
+        function attachAuthEvents() {
+            if(activeForm === "signup") {
+                const signBtn = document.getElementById("doSignupBtn");
+                if(signBtn) signBtn.onclick = () => {
+                    const username = document.getElementById("signupUsername").value.trim();
+                    const password = document.getElementById("signupPassword").value.trim();
+                    const dob = document.getElementById("signupDob").value;
+                    const partner = document.getElementById("partnerCode").value.trim();
+                    const secondCode = document.getElementById("capitalSecondCode").value.trim();
+                    const msg = document.getElementById("authMsg");
+                    if(!username || !password || !dob || !partner || !secondCode) { msg.innerText = "All fields required!"; return; }
+                    if(partner !== PARTNER_CODE) { msg.innerText = "Invalid Partner App Code!"; return; }
+                    if(username !== username.toUpperCase()) { msg.innerText = "Username must be in UPPERCASE letters only!"; return; }
+                    if(secondCode !== username) { msg.innerText = "Second code must match Username (uppercase)!"; return; }
+                    // age validation
+                    const birthDate = new Date(dob);
+                    const today = new Date();
+                    let age = today.getFullYear() - birthDate.getFullYear();
+                    const monthDiff = today.getMonth() - birthDate.getMonth();
+                    if(monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) age--;
+                    if(age < 16) { msg.innerText = "❌ Age restricted: Must be 16+ to join WARLORDS!"; return; }
+                    if(findUser(username)) { msg.innerText = "Username already exists!"; return; }
+                    if(isDeviceUsedByOther()) { msg.innerText = "🚫 One device per account! Multiple signups blocked."; return; }
+                    const newUser = {
+                        username, password, dob, deviceId,
+                        balance: 0,
+                        videos: [],
+                        withdrawalRequests: [],
+                        createdAt: Date.now()
+                    };
+                    usersDB.push(newUser);
+                    saveUsers();
+                    currentUser = newUser;
+                    renderApp();
+                };
+            } else {
+                const loginBtn = document.getElementById("doLoginBtn");
+                if(loginBtn) loginBtn.onclick = () => {
+                    const username = document.getElementById("loginUsername").value.trim();
+                    const password = document.getElementById("loginPassword").value.trim();
+                    const user = findUser(username);
+                    if(!user || user.password !== password) { document.getElementById("authMsg").innerText = "Invalid credentials!"; return; }
+                    if(user.deviceId !== deviceId) { document.getElementById("authMsg").innerText = "Device mismatch! Only original device allowed."; return; }
+                    currentUser = user;
+                    renderApp();
+                };
+            }
+        }
+    }
+
+    // DASHBOARD: upload video + code to earn 1000 (pending 3d)
+    function renderDashboard(container) {
+        container.innerHTML = `
+            <div class="section-card">
+                <h2><i class="fas fa-cloud-upload-alt"></i> POST GAMEPLAY TASK</h2>
+                <p>Upload your best Free Fire, COD Mobile, PUBG, Blood Strike, Warzone, Delta Force clip, enter the unique video code: <strong style="color:#f0a500;">${VIDEO_UPLOAD_CODE}</strong> and earn ₦1000 (credited after 3-day verification).</p>
+                                <div class="flex-row">
+                    <input type="file" id="videoFileInput" accept="video/*" style="flex:2">
+                    <input type="text" id="videoCodeInput" placeholder="Enter Video Code" style="flex:1">
+                    <button id="submitVideoBtn" class="btn-primary">UPLOAD & EARN</button>
+                </div>
+                <div id="uploadMsg"></div>
+            </div>
+            <div class="section-card">
+                <h3><i class="fas fa-chart-line"></i> YOUR BALANCE & PENDING</h3>
+                <div class="balance-badge">💰 Available Balance: ₦${(currentUser.balance || 0).toFixed(2)}</div>
+                <p><i class="fas fa-hourglass-half"></i> Pending earnings (clear in 3 days): ₦${calcPendingAmount()}</p>
+                <button id="gotoWithdrawBtn" class="btn-outline">REQUEST WITHDRAWAL</button>
+            </div>
+        `;
+        document.getElementById("submitVideoBtn")?.addEventListener("click", () => {
+            const fileInput = document.getElementById("videoFileInput");
+            const codeInput = document.getElementById("videoCodeInput").value.trim();
+            const msgDiv = document.getElementById("uploadMsg");
+            if(!fileInput.files.length) { msgDiv.innerText = "Select a video file!"; return; }
+            if(codeInput !== VIDEO_UPLOAD_CODE) { msgDiv.innerText = "Incorrect video code! Task not credited."; return; }
+            const file = fileInput.files[0];
+            if(file.size > 200 * 1024 * 1024) { msgDiv.innerText = "Max 200MB allowed."; return; }
+            // Store video metadata + blob in IndexedDB (persist actual video)
+            const videoId = Date.now() + "_" + Math.random().toString(36);
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const base64Video = e.target.result; // store as base64 (simulate for demo)
+                const user = findUser(currentUser.username);
+                if(!user) return;
+                user.videos = user.videos || [];
+                user.videos.push({
+                    videoId: videoId,
+                    fileName: file.name,
+                    uploadTimestamp: Date.now(),
+                    status: "pending",   // after 3 days becomes cleared
+                    videoBase64: base64Video,
+                    codeUsed: codeInput
+                });
+                saveUsers();
+                currentUser = user;
+                msgDiv.innerHTML = "<span class='success'>✅ Video uploaded! ₦1000 will be added to balance after 3 days verification.</span>";
+                fileInput.value = "";
+                document.getElementById("videoCodeInput").value = "";
+                renderApp(); // refresh
+            };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById("gotoWithdrawBtn")?.addEventListener("click", () => { currentView = "withdrawals"; renderApp(); });
+    }
+
+    function calcPendingAmount() {
+        const user = findUser(currentUser.username);
+        if(!user) return 0;
+        let pendingSum = 0;
+        for(let v of (user.videos || [])) {
+            if(v.status === 'pending') pendingSum += EARN_AMOUNT;
+        }
+        return pendingSum;
+    }
+
+    // WITHDRAWALS: request after 3 days process
+    function renderWithdrawals(container) {
+        const user = findUser(currentUser.username);
+        const available = user.balance || 0;
+        container.innerHTML = `
+            <div class="section-card">
+                <h2>💸 REQUEST WITHDRAWAL</h2>
+                <p>Minimum withdrawal: ₦1000. After request, bank transfer takes 3 days to process.</p>
+                <input type="number" id="withdrawAmount" placeholder="Amount (₦)" step="500">
+                <input type="text" id="bankAccount" placeholder="Bank Name / Account Number">
+                <button id="requestWithdrawBtn" class="btn-primary">REQUEST WITHDRAWAL</button>
+                <div id="withdrawMsg"></div>
+                <hr style="margin:20px 0;">
+                <h3>📜 Withdrawal History</h3>
+                <div id="withdrawHistory"></div>
+            </div>
+        `;
+        const historyDiv = document.getElementById("withdrawHistory");
+        const requests = user.withdrawalRequests || [];
+        if(requests.length===0) historyDiv.innerHTML = "<p>No withdrawal requests.</p>";
+        else {
+            historyDiv.innerHTML = requests.map(r => `<div style="background:#23222e; margin:8px 0; padding:8px; border-radius:20px;">💰 ₦${r.amount} | Status: ${r.status === 'pending' ? '⏳ Processing (3 days)' : '✅ Completed to bank'} | Requested: ${new Date(r.requestDate).toLocaleDateString()}</div>`).join('');
+        }
+        document.getElementById("requestWithdrawBtn")?.addEventListener("click", () => {
+            const amount = parseFloat(document.getElementById("withdrawAmount").value);
+            const bank = document.getElementById("bankAccount").value.trim();
+            if(isNaN(amount) || amount < 1000) { document.getElementById("withdrawMsg").innerText = "Minimum ₦1000"; return; }
+            if(amount > (user.balance || 0)) { document.getElementById("withdrawMsg").innerText = "Insufficient balance"; return; }
+            if(!bank) { document.getElementById("withdrawMsg").innerText = "Bank details required"; return; }
+            user.balance -= amount;
+            user.withdrawalRequests = user.withdrawalRequests || [];
+            user.withdrawalRequests.push({ amount, bankDetails: bank, requestDate: Date.now(), status: "pending" });
+            saveUsers();
+            currentUser = user;
+            document.getElementById("withdrawMsg").innerHTML = "<span class='success'>✔️ Withdrawal request submitted! Funds will be transferred after 3 days.</span>";
+            renderApp();
+        });
+    }
+
+    function renderProfile(container) {
+        const user = findUser(currentUser.username);
+        container.innerHTML = `<div class="section-card">
+            <h2><i class="fas fa-id-card"></i> PROFILE</h2>
+            <p><strong>Username:</strong> ${user.username}</p>
+            <p><strong>Date of Birth:</strong> ${user.dob}</p>
+            <p><strong>Device ID:</strong> ${user.deviceId.substring(0,12)}...</p>
+            <p><strong>Account Age:</strong> ${Math.floor((Date.now() - user.createdAt)/(1000*60*60*24))} days</p>
+            <button id="changePassDummy" class="btn-outline">Change Password (Demo)</button>
+        </div>`;
+        document.getElementById("changePassDummy")?.addEventListener("click",()=>alert("Password change would be implemented with backend."));
+    }
+
+    function renderUploadedVideos(container) {
+        const user = findUser(currentUser.username);
+        const videos = user.videos || [];
+        if(videos.length === 0) {
+            container.innerHTML = `<div class="section-card"><h3>📹 No uploaded videos yet. Upload your first clip!</h3></div>`;
+            return;
+        }
+        let html = `<div class="section-card"><h3><i class="fas fa-video"></i> Your Gameplay Submissions</h3>`;
+        for(let v of videos) {
+            const clearedText = v.status === 'pending' ? '⏳ Pending (3 days verification)' : '✅ Verified +₦1000 added';
+            html += `<div class="video-item">
+                        <div><video src="${v.videoBase64}" controls width="160" style="border-radius:16px;"></video></div>
+                        <div><strong>${v.fileName}</strong><br>Status: ${clearedText}<br>Uploaded: ${new Date(v.uploadTimestamp).toLocaleDateString()}</div>
+                    </div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function renderAbout(container) {
+        container.innerHTML = `<div class="section-card">
+            <h2>⚔️ ABOUT WARLORDS</h2>
+            <p>WARLORDS is the #1 gaming bounty hub. Post epic gameplay from Free Fire, COD Mobile, PUBG, Blood Strike, Warzone, Delta Force.<br>✔️ Earn ₦1000 per verified video (3-day clearance).<br>✔️ Withdraw to Nigerian bank accounts after 3-day processing.<br>✔️ Strict 16+ & one device policy. <br>🔥 Join the warlords and turn your skills into real cash!</p>
+            <div class="games-strip" style="margin-top:1rem;">${getGameImagesHTML()}</div>
+        </div>`;
+    }
+
+    function getGameImagesHTML() {
+        const games = [
+            {name:"Free Fire", img:"https://img.icons8.com/color/48/free-fire.png"},
+            {name:"Call of Duty", img:"https://img.icons8.com/color/48/call-of-duty.png"},
+            {name:"PUBG", img:"https://img.icons8.com/color/48/pubg.png"},
+            {name:"Blood Strike", img:"https://img.icons8.com/color/48/blood.png"},
+            {name:"Warzone", img:"https://img.icons8.com/color/48/warzone.png"},
+            {name:"Delta Force", img:"https://img.icons8.com/color/48/delta-force.png"}
+        ];
+        return games.map(g => `<div class="game-badge"><img src="${g.img}" onerror="this.src='https://via.placeholder.com/30';"> ${g.name}</div>`).join('');
+    }
+
+    // SIDEBAR & NAVIGATION
+    function bindSidebar() {
+        document.getElementById("openSidebarBtn")?.addEventListener("click",()=>document.getElementById("sidebar").classList.add("open"));
+        document.getElementById("closeSidebarBtn")?.addEventListener("click",()=>document.getElementById("sidebar").classList.remove("open"));
+        document.querySelectorAll(".nav-item[data-nav]").forEach(el => {
+            el.addEventListener("click", (e) => {
+                const nav = el.getAttribute("data-nav");
+                if(nav === "logout") { currentUser = null; renderApp(); document.getElementById("sidebar").classList.remove("open"); return; }
+                if(nav === "dashboard") currentView = "dashboard";
+                else if(nav === "withdrawals") currentView = "withdrawals";
+                else if(nav === "profile") currentView = "profile";
+                else if(nav === "uploaded") currentView = "uploaded";
+                else if(nav === "about") currentView = "about";
+                renderApp();
+                document.getElementById("sidebar").classList.remove("open");
+            });
+        });
+        document.getElementById("downloadAppBtn")?.addEventListener("click",()=>{
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], {type: "text/html"});
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "warlords_app.html";
+            a.click();
+            URL.revokeObjectURL(a.href);
+        });
+    }
+
+    function initGamesStrip() { document.getElementById("gameStrip").innerHTML = getGameImagesHTML(); }
+    document.getElementById("confirmAgeBtn")?.addEventListener("click", ()=>{
+        document.getElementById("ageModal").style.display = "none";
+        loadUsers();
+        renderApp();
+        bindSidebar();
+        initGamesStrip();
+    });
+    window.onload = () => { if(document.getElementById("ageModal")){} };
+</script>
+</body>
+</html>

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>WARLORDS | Demo Bank Alert Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0a0f0a 0%, #0b1a0b 100%);
+            min-height: 100vh;
+            color: #f0f0f0;
+        }
+        .age-gate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+        .age-card {
+            background: #1e1e1e;
+            max-width: 420px;
+            width: 90%;
+            border-radius: 40px;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            border: 3px solid #ff3366;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            animation: pulse 1.2s infinite;
+        }
+        .age-badge {
+            background: linear-gradient(135deg, #dc143c, #b91c1c);
+            color: white;
+            font-weight: bold;
+            font-size: 2.5rem;
+            padding: 0.5rem;
+            border-radius: 80px;
+            display: inline-block;
+            width: 100px;
+            height: 100px;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            box-shadow: 0 0 0 4px white;
+        }
+        .age-card h2 { color: #ffcc00; margin: 10px 0; }
+        .confirm-age {
+            background: gold;
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 40px;
+            margin-top: 20px;
+            cursor: pointer;
+            color: black;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 #ff3366; }
+            70% { box-shadow: 0 0 0 10px rgba(255,51,102,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,51,102,0); }
+        }
+        .app-wrapper { display: none; }
+        .main-layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px;
+            background: #0c1a0c;
+            border-right: 2px solid #b8860b;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            transform: translateX(0);
+            overflow-y: auto;
+            background: #0a0f0a;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease;
+        }
+        .sidebar.closed { transform: translateX(-100%); }
+        .sidebar-header { padding: 25px 20px; background: #00000066; border-bottom: 2px solid gold; }
+        .sidebar-header h2 { color: gold; text-shadow: 0 0 5px #ff9900; }
+        .sidebar nav ul { list-style: none; margin-top: 20px; }
+        .sidebar nav ul li {
+            padding: 14px 24px;
+            margin: 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #e0e0e0;
+        }
+        .sidebar nav ul li:hover, .sidebar nav ul li.active {
+            background: #b8860b;
+            color: black;
+            box-shadow: 0 2px 12px gold;
+        }
+        .toggle-sidebar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            background: #b22222;
+            border: none;
+            font-size: 28px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 10px black;
+        }
+        .content-area {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px 25px;
+            transition: margin 0.3s;
+        }
+        .sidebar.closed + .content-area { margin-left: 0; }
+        .dashboard-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 6px solid hotpink;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .game-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 25px 0;
+            justify-content: center;
+        }
+        .game-item {
+            background: #111;
+            border-radius: 24px;
+            padding: 12px;
+            text-align: center;
+            width: 110px;
+            border: 1px solid gold;
+        }
+        .game-item img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+        .game-item span { display: block; margin-top: 8px; font-weight: bold; color: #ffcc88; }
+        button, .btn {
+            background: #ff3366;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+        button.success { background: #2e7d32; }
+        input, select {
+            padding: 12px;
+            border-radius: 40px;
+            border: none;
+            background: #2a2a2a;
+            color: white;
+            margin: 6px 0;
+            width: 100%;
+        }
+        .flex-form { display: flex; flex-direction: column; gap: 14px; }
+        .balance-badge {
+            background: gold;
+            color: black;
+            padding: 8px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        footer {
+            background: #0b0f0b;
+            margin-top: 50px;
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 2px solid maroon;
+            border-radius: 40px 40px 0 0;
+            color: #aaa;
+        }
+        .notification-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e2a1e;
+            border-left: 6px solid gold;
+            padding: 12px 20px;
+            border-radius: 20px;
+            z-index: 300;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .bank-alert {
+            background: #0a3b2f;
+            border-left: 6px solid #00ffaa;
+            color: #ccffcc;
+        }
+        @media (max-width: 780px) {
+            .sidebar { width: 260px; }
+            .content-area { margin-left: 0; padding: 20px 15px; }
+            .sidebar:not(.closed) { transform: translateX(0); }
+            .toggle-sidebar { left: 10px; top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="ageGate" class="age-gate">
+    <div class="age-card">
+        <div class="age-badge">16+</div>
+        <h2>🔞 AGE VERIFICATION</h2>
+        <p style="color:#ffaa66">GAMER CONTENT ONLY — MUST BE 16 OR OLDER</p>
+        <div style="background:white; width:80px; height:80px; margin:10px auto; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#dc143c;">
+            <span style="font-size:48px;">⚠️</span>
+        </div>
+        <p>You confirm that you are at least 16 years old to participate in WARLORDS tasks.</p>
+        <button class="confirm-age" id="confirmAgeBtn">I AM 16+ ✓</button>
+    </div>
+</div>
+
+<div class="app-wrapper" id="appRoot">
+    <button class="toggle-sidebar" id="toggleSidebarBtn">☰</button>
+    <div class="main-layout">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>⚔️ WARLORDS</h2>
+                <p style="font-size:12px;">bounty arena (demo)</p>
+            </div>
+            <nav>
+                <ul>
+                    <li data-nav="dashboard">🏠 Dashboard</li>
+                    <li data-nav="upload">🎮 Upload Video</li>
+                    <li data-nav="withdrawals">💰 Withdrawals</li>
+                    <li data-nav="profile">👤 Profile</li>
+                    <li data-nav="myvideos">📼 Uploaded Videos</li>
+                    <li data-nav="about">ℹ️ About Site</li>
+                    <li data-nav="installapp">📲 Install App</li>
+                    <li data-nav="logout">🚪 Logout</li>
+                </ul>
+            </nav>
+        </div>
+        <div class="content-area" id="mainContent">
+            <div id="dynamicPanel">Loading...</div>
+            <footer>
+                <p>© WARLORDS — Demo: Fake bank alerts for testing | 10min withdrawal simulation</p>
+                <p style="margin-top:8px;">🎮 FreeFire | COD:M | PUBG | Blood Strike | Warzone | Delta Force</p>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ====================== DEMO CONFIG ======================
+    const PARTNER_SIGNUP_CODE = "WARLORD-PARTNER-2025";
+    const WITHDRAWAL_WAIT_MS = 10 * 60 * 1000; // 10 minutes (simulated)
+    
+    // Storage keys
+    const STORAGE_USERS = "warlords_users";
+    const STORAGE_DEVICE_MAP = "warlords_device_map";
+    const STORAGE_CURRENT_USER = "warlords_current";
+    const DEVICE_ID_KEY = "warlords_device_id";
+    
+    function getDeviceId() {
+        let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+        if (!deviceId) {
+            deviceId = 'device_' + Math.random().toString(36).substr(2, 16) + '_' + Date.now();
+            localStorage.setItem(DEVICE_ID_KEY, deviceId);
+        }
+        return deviceId;
+    }
+    
+    let usersDB = [];
+    function loadUsers() { const stored = localStorage.getItem(STORAGE_USERS); usersDB = stored ? JSON.parse(stored) : []; }
+    function saveUsers() { localStorage.setItem(STORAGE_USERS, JSON.stringify(usersDB)); }
+    function getDeviceMap() { const raw = localStorage.getItem(STORAGE_DEVICE_MAP); return raw ? JSON.parse(raw) : {}; }
+    function saveDeviceMap(map) { localStorage.setItem(STORAGE_DEVICE_MAP, JSON.stringify(map)); }
+    
+    let currentUser = null;
+    function findUserByUsername(username) { return usersDB.find(u => u.username === username); }
+    
+    // Register
+    function registerUser(username, password, dob, partnerCode) {
+        const deviceId = getDeviceId();
+        const deviceMap = getDeviceMap();
+        if(deviceMap[deviceId]) return { success: false, error: "This device already has an account. No multiple accounts." };
+        if(partnerCode !== PARTNER_SIGNUP_CODE) return { success: false, error: "Invalid partner code." };
+        if(username !== username.toUpperCase()) return { success: false, error: "Username must be ALL CAPITAL LETTERS." };
+        if(findUserByUsername(username)) return { success: false, error: "Username exists." };
+        const birthDate = new Date(dob);
+        let age = new Date().getFullYear() - birthDate.getFullYear();
+        const m = new Date().getMonth() - birthDate.getMonth();
+        if(m < 0 || (m === 0 && new Date().getDate() < birthDate.getDate())) age--;
+        if(age < 16) return { success: false, error: "Must be 16 or older." };
+        
+        const newUser = {
+            username, password, dob, balance: 0, totalEarned: 0,
+            uploadedVideos: [],
+            withdrawalRequests: [],  // each: { id, amount, bankDetails, status, requestedDate, processedDate }
+            transactions: [],        // for fake bank alerts
+            createdAt: new Date().toISOString()
+        };
+        usersDB.push(newUser);
+        saveUsers();
+        deviceMap[deviceId] = username;
+        saveDeviceMap(deviceMap);
+        return { success: true, user: newUser };
+    }
+    
+    function loginUser(username, password) {
+        const user = findUserByUsername(username);
+        if(!user || user.password !== password) return { success: false, error: "Invalid credentials" };
+        const deviceId = getDeviceId();
+        const deviceMap = getDeviceMap();
+        if(deviceMap[deviceId] && deviceMap[deviceId] !== username) return { success: false, error: "Device locked to another account." };
+        if(!deviceMap[deviceId]) { deviceMap[deviceId] = username; saveDeviceMap(deviceMap); }
+        return { success: true, user };
+    }
+    
+    function updateUserData(updatedUser) {
+        const idx = usersDB.findIndex(u => u.username === updatedUser.username);
+        if(idx !== -1) usersDB[idx] = updatedUser;
+        saveUsers();
+        if(currentUser && currentUser.username === updatedUser.username) currentUser = updatedUser;
+    }
+    
+    // Video & claim using username as code
+    function addUploadedVideo(username, fileName, gameType) {
+        const user = findUserByUsername(username);
+        if(!user) return null;
+        const newVideo = {
+            id: Date.now() + Math.random().toString(36),
+            fileName, game: gameType, dateUploaded: new Date().toISOString(),
+            rewardClaimed: false, claimCodeUsed: null
+        };
+        user.uploadedVideos.unshift(newVideo);
+        updateUserData(user);
+        return newVideo;
+    }
+    
+    function claimVideoReward(videoId, inputCode, currentUsername) {
+        const user = findUserByUsername(currentUsername);
+        if(!user) return { success: false, error: "User error" };
+        if(inputCode !== user.username) return { success: false, error: `Invalid claim code. Use your username (${user.username}) in CAPITALS.` };
+        const video = user.uploadedVideos.find(v => v.id === videoId);
+        if(!video) return { success: false, error: "Video not found" };
+        if(video.rewardClaimed) return { success: false, error: "Reward already claimed." };
+        video.rewardClaimed = true;
+        video.claimCodeUsed = inputCode;
+        video.claimDate = new Date().toISOString();
+        user.balance += 1000;
+        user.totalEarned += 1000;
+        updateUserData(user);
+        showToastNotification(`✅ ₦1000 credited! Use your username as code worked.`);
+        return { success: true, message: "₦1000 credited!" };
+    }
+    
+    // Withdrawal with fake bank alert simulation
+    function requestWithdrawal(username, amount, bankAccount, bankName) {
+        const user = findUserByUsername(username);
+        if(!user) return { success: false, error: "User not found" };
+        if(amount <= 0 || amount > user.balance) return { success: false, error: "Insufficient balance" };
+        if(amount < 500) return { success: false, error: "Minimum withdrawal is ₦500" };
+        const requestObj = {
+            id: Date.now(),
+            amount,
+            bankDetails: { bankName, accountNumber: bankAccount },
+            status: "pending",
+            requestedDate: new Date().toISOString(),
+            processedDate: null
+        };
+        user.withdrawalRequests.push(requestObj);
+        updateUserData(user);
+        // Schedule automatic completion after 10 minutes
+        scheduleWithdrawalCompletion(user.username, requestObj.id);
+        return { success: true, message: `Withdrawal request submitted! After 10 minutes, a fake bank alert will be sent to account ending with ${bankAccount.slice(-4)}.` };
+    }
+    
+    // Process a single withdrawal (called after timeout)
+    function completeWithdrawal(username, requestId) {
+        const user = findUserByUsername(username);
+        if(!user) return false;
+        const req = user.withdrawalRequests.find(r => r.id === requestId);
+        if(!req || req.status !== "pending") return false;
+        
+        // Mark as completed
+        req.status = "completed";
+        req.processedDate = new Date().toISOString();
+        user.balance -= req.amount;
+        if(user.balance < 0) user.balance = 0;
+        
+        // Add a fake bank transaction record
+        const maskedAccount = req.bankDetails.accountNumber.slice(-4);
+        const transaction = {
+            id: Date.now(),
+            type: "withdrawal",
+            amount: req.amount,
+            bankName: req.bankDetails.bankName,
+            accountNumber: req.bankDetails.accountNumber,
+            status: "completed",
+            message: `Fake bank alert: ₦${req.amount} sent to account ****${maskedAccount} (${req.bankDetails.bankName})`,
+            timestamp: new Date().toISOString()
+        };
+        if (!user.transactions) user.transactions = [];
+        user.transactions.unshift(transaction);
+        
+        updateUserData(user);
+        
+        // Show fake bank credit alert (popup + toast + browser notif)
+        const fakeAlertMsg = `🏦 BANK CREDIT ALERT 🏦\nAmount: ₦${req.amount}\nAccount: ****${maskedAccount}\nBank: ${req.bankDetails.bankName}\nReference: WAR${Math.floor(Math.random()*10000)}\nStatus: SUCCESSFUL (Demo)`;
+        showToastNotification(fakeAlertMsg, true);
+        showBrowserNotification("💰 Fake Bank Alert", `₦${req.amount} credited to account ****${maskedAccount}. Demo only.`);
+        
+        // Also add a floating alert-like message
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'notification-toast bank-alert';
+        alertDiv.innerHTML = `🏦 ${fakeAlertMsg.replace(/\n/g, '<br>')}`;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => alertDiv.remove(), 8000);
+        
+        return true;
+    }
+    
+    function scheduleWithdrawalCompletion(username, requestId) {
+        setTimeout(() => {
+            const userNow = findUserByUsername(username);
+            if(userNow) {
+                const req = userNow.withdrawalRequests.find(r => r.id === requestId);
+                if(req && req.status === "pending") {
+                    completeWithdrawal(username, requestId);
+                    // Refresh UI if current user
+                    if(currentUser && currentUser.username === username) {
+                        renderMainApp();
+                    }
+                }
+            }
+        }, WITHDRAWAL_WAIT_MS);
+    }
+    
+    // Process all pending withdrawals (on dashboard load)
+    function processAllPendingWithdrawals(username) {
+        const user = findUserByUsername(username);
+        if(!user) return;
+        let anyCompleted = false;
+        for(let req of user.withdrawalRequests) {
+            if(req.status === "pending") {
+                const reqDate = new Date(req.requestedDate);
+                const diffMs = Date.now() - reqDate;
+                if(diffMs >= WITHDRAWAL_WAIT_MS) {
+                    completeWithdrawal(username, req.id);
+                    anyCompleted = true;
+                }
+            }
+        }
+        if(anyCompleted && currentUser && currentUser.username === username) renderMainApp();
+    }
+    
+    // Toast & Notifications
+    function showToastNotification(message, isBank = false) {
+        const toast = document.createElement('div');
+        toast.className = 'notification-toast';
+        if(isBank) toast.style.background = "#0a3b2f";
+        toast.innerHTML = `<span>${message}</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+    
+    function showBrowserNotification(title, body) {
+        if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(title, { body, icon: "https://placehold.co/100x100/ffaa33/000?text=WL" });
+        } else if ("Notification" in window && Notification.permission !== "denied") {
+            Notification.requestPermission();
+        }
+    }
+    
+        // PWA install
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    function triggerInstallApp() {
+        if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+        else showToastNotification("Use browser menu: Add to Home Screen");
+    }
+    
+    // ====================== UI RENDERING ======================
+    let currentNav = "dashboard";
+    const contentDiv = document.getElementById("dynamicPanel");
+    
+    function renderSidebarActive() {
+        document.querySelectorAll('.sidebar nav ul li').forEach(li => {
+            const navVal = li.getAttribute('data-nav');
+            if(navVal === currentNav) li.classList.add('active');
+            else li.classList.remove('active');
+        });
+    }
+    
+    function renderDashboard() {
+        if(!currentUser) return;
+        processAllPendingWithdrawals(currentUser.username);
+        const videosCount = currentUser.uploadedVideos.length;
+        const claimedCount = currentUser.uploadedVideos.filter(v => v.rewardClaimed).length;
+        const pendingWithdraw = currentUser.withdrawalRequests.filter(w => w.status === "pending").length;
+        return `
+            <div class="dashboard-card">
+                <h2 style="color:gold">🏆 WARLORD DASHBOARD (Demo)</h2>
+                <div style="display:flex; gap:20px; flex-wrap:wrap; margin:20px 0">
+                    <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>💰 Balance</span><h2>₦${currentUser.balance.toLocaleString()}</h2></div>
+                    <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>🎬 Total Videos</span><h2>${videosCount}</h2></div>
+                    <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>✅ Claimed Tasks</span><h2>${claimedCount}</h2></div>
+                    <div style="background:#1e2a1e; padding:18px; border-radius:32px; flex:1"><span>⏳ Pending Withdrawals</span><h2>${pendingWithdraw}</h2></div>
+                </div>
+                <p>💡 <strong>Fake Bank Alert Demo:</strong> After withdrawal request, wait 10 minutes → you'll see a simulated credit alert to your provided account number.</p>
+                <button id="testInstantAlertBtn" style="background:maroon;">🔔 Test Fake Bank Alert Now (skip wait)</button>
+            </div>
+            <div class="dashboard-card">
+                <h3>🔥 Featured Games</h3>
+                <div class="game-gallery">
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/ffaa33?text=FF" alt="FreeFire"><span>Free Fire</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/3399ff?text=CODM" alt="COD:M"><span>Call of Duty</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/66cc66?text=PUBG" alt="PUBG"><span>PUBG Mobile</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/cc3333?text=BS" alt="BloodStrike"><span>Blood Strike</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/ff9933?text=WZ" alt="Warzone"><span>Warzone</span></div>
+                    <div class="game-item"><img src="https://placehold.co/100x100/222/33ccff?text=DF" alt="DeltaForce"><span>Delta Force</span></div>
+                </div>
+            </div>
+        `;
+    }
+    
+    function renderUploadVideo() {
+        return `
+            <div class="dashboard-card">
+                <h2>🎥 Upload Gameplay & Earn ₦1000</h2>
+                <p>Upload video, then claim using <strong style="color:gold">YOUR USERNAME (${currentUser.username})</strong> as code.</p>
+                <div class="flex-form">
+                    <select id="gameSelectUpload">
+                        <option>Free Fire</option><option>Call of Duty Mobile</option><option>PUBG Mobile</option>
+                        <option>Blood Strike</option><option>War Zone</option><option>Delta Force</option>
+                    </select>
+                    <input type="file" id="videoFileUpload" accept="video/*">
+                    <button id="uploadVideoBtn">📤 Upload Video</button>
+                    <div id="uploadMessage"></div>
+                    <hr>
+                    <h3>💰 Claim Reward</h3>
+                    <input type="text" id="videoClaimCode" placeholder="Enter your username (UPPERCASE)">
+                    <button id="claimRewardBtn" class="success">Claim ₦1000</button>
+                </div>
+            </div>
+        `;
+    }
+    
+    function renderWithdrawals() {
+        if(!currentUser) return;
+        processAllPendingWithdrawals(currentUser.username);
+        let pendingHtml = `<h3>Withdrawal Requests (10min processing → fake bank alert)</h3><ul>`;
+        currentUser.withdrawalRequests.forEach(w => {
+            const reqTime = new Date(w.requestedDate);
+            const masked = w.bankDetails.accountNumber.slice(-4);
+            pendingHtml += `<li>₦${w.amount} - ${w.status} (Bank: ${w.bankDetails.bankName} ****${masked}) requested: ${reqTime.toLocaleString()}</li>`;
+        });
+        pendingHtml += `</ul>`;
+        
+        let transactionsHtml = `<h3>📜 Fake Bank Alert History</h3><ul>`;
+        if(currentUser.transactions && currentUser.transactions.length) {
+            currentUser.transactions.forEach(t => {
+                transactionsHtml += `<li>${t.message} - ${new Date(t.timestamp).toLocaleString()}</li>`;
+            });
+        } else {
+            transactionsHtml += `<li>No fake alerts yet. Request a withdrawal to see demo.</li>`;
+        }
+        transactionsHtml += `</ul>`;
+        
+        return `
+            <div class="dashboard-card">
+                <h2>💸 Withdraw Funds (Demo with fake bank alerts)</h2>
+                <p>Balance: ₦${currentUser.balance}. Min ₦500. After request, <strong>fake bank credit alert</strong> will appear in 10 minutes to your account number.</p>
+                <div class="flex-form">
+                    <input type="number" id="withdrawAmount" placeholder="Amount (NGN)">
+                    <input type="text" id="bankName" placeholder="Bank Name (e.g., GTBank)">
+                    <input type="text" id="accountNumber" placeholder="Account Number (for demo alert)">
+                    <button id="requestWithdrawBtn">Request Withdrawal (fake alert after 10min)</button>
+                </div>
+                <div id="withdrawMsg"></div>
+                <hr>
+                ${pendingHtml}
+                ${transactionsHtml}
+            </div>
+        `;
+    }
+    
+    function renderProfile() {
+        return `
+            <div class="dashboard-card">
+                <h2>👤 Profile</h2>
+                <p><strong>Username (Claim Code):</strong> ${currentUser.username}</p>
+                <p><strong>Date of Birth:</strong> ${currentUser.dob}</p>
+                <p><strong>Total Earned:</strong> ₦${currentUser.totalEarned}</p>
+                <p><strong>Balance:</strong> ₦${currentUser.balance}</p>
+                <button id="enableNotifBtn">🔔 Enable Browser Notifications</button>
+            </div>
+        `;
+    }
+    
+    function renderUploadedVideos() {
+        let videoList = `<h2>Your Videos</h2>`;
+        currentUser.uploadedVideos.forEach(vid => {
+            videoList += `
+                <div style="background:#151f15; margin:12px 0; padding:16px; border-radius:28px;">
+                    <strong>🎬 ${vid.fileName}</strong> | Game: ${vid.game}<br>
+                    Uploaded: ${new Date(vid.dateUploaded).toLocaleString()}<br>
+                    Reward: ${vid.rewardClaimed ? "✅ Claimed (₦1000)" : "❌ Not claimed"} 
+                    ${!vid.rewardClaimed ? `<button class="claimSingleBtn" data-id="${vid.id}">Claim now (username code)</button>` : ''}
+                </div>
+            `;
+        });
+        return `<div class="dashboard-card">${videoList}</div>`;
+    }
+    
+    function renderAbout() {
+        return `<div class="dashboard-card">
+            <h2>About WARLORDS Demo</h2>
+            <p>This is a <strong>simulation</strong> to test fake bank credit alerts. After you request a withdrawal, the system waits 10 minutes, then shows a fake alert with the account number you provided. No real money is transferred.</p>
+            <p>Claim code = your username in uppercase. Withdrawal processing = 10 minutes.</p>
+        </div>`;
+    }
+    
+    function renderInstallApp() {
+        return `<div class="dashboard-card">
+            <h2>Install App</h2>
+            <button id="doInstallAppBtn">📲 Install WARLORDS (PWA)</button>
+        </div>`;
+    }
+    
+    function attachNavSpecificEvents() {
+        if(currentNav === "upload") {
+            document.getElementById("uploadVideoBtn")?.addEventListener("click", () => {
+                const file = document.getElementById("videoFileUpload").files[0];
+                const game = document.getElementById("gameSelectUpload").value;
+                if(!file) { alert("Select video"); return; }
+                addUploadedVideo(currentUser.username, file.name, game);
+                document.getElementById("uploadMessage").innerHTML = "<span style='color:green'>✅ Video metadata saved!</span>";
+            });
+            document.getElementById("claimRewardBtn")?.addEventListener("click", () => {
+                const code = document.getElementById("videoClaimCode").value.trim();
+                const last = currentUser.uploadedVideos[0];
+                if(!last) { alert("Upload a video first"); return; }
+                const res = claimVideoReward(last.id, code, currentUser.username);
+                alert(res.message || res.error);
+                renderMainApp();
+            });
+        }
+        if(currentNav === "withdrawals") {
+            document.getElementById("requestWithdrawBtn")?.addEventListener("click", () => {
+                const amount = parseFloat(document.getElementById("withdrawAmount").value);
+                const bank = document.getElementById("bankName").value;
+                const acc = document.getElementById("accountNumber").value;
+                if(!bank || !acc || isNaN(amount) || amount < 500) alert("Fill all fields correctly, min ₦500");
+                else {
+                    const res = requestWithdrawal(currentUser.username, amount, acc, bank);
+                    alert(res.message);
+                    renderMainApp();
+                }
+            });
+        }
+        if(currentNav === "myvideos") {
+            document.querySelectorAll(".claimSingleBtn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const vidId = btn.getAttribute("data-id");
+                    const code = prompt(`Enter your username (${currentUser.username}) to claim ₦1000:`);
+                    if(code) {
+                        const res = claimVideoReward(vidId, code, currentUser.username);
+                        alert(res.message || res.error);
+                        renderMainApp();
+                    }
+                });
+            });
+        }
+        if(currentNav === "profile") {
+            document.getElementById("enableNotifBtn")?.addEventListener("click", () => Notification.requestPermission());
+        }
+        if(currentNav === "installapp") {
+            document.getElementById("doInstallAppBtn")?.addEventListener("click", triggerInstallApp);
+        }
+        if(currentNav === "dashboard") {
+            document.getElementById("testInstantAlertBtn")?.addEventListener("click", () => {
+                const pendingReq = currentUser.withdrawalRequests.find(r => r.status === "pending");
+                if(!pendingReq) { alert("No pending withdrawal. Request one first."); return; }
+                completeWithdrawal(currentUser.username, pendingReq.id);
+                renderMainApp();
+            });
+        }
+    }
+    
+    function renderMainApp() {
+        if(!currentUser) {
+            contentDiv.innerHTML = renderAuthScreen();
+            attachAuthEvents();
+            return;
+        }
+        let html = "";
+        if(currentNav === "dashboard") html = renderDashboard();
+        else if(currentNav === "upload") html = renderUploadVideo();
+        else if(currentNav === "withdrawals") html = renderWithdrawals();
+        else if(currentNav === "profile") html = renderProfile();
+        else if(currentNav === "myvideos") html = renderUploadedVideos();
+        else if(currentNav === "about") html = renderAbout();
+        else if(currentNav === "installapp") html = renderInstallApp();
+        else if(currentNav === "logout") { currentUser = null; localStorage.removeItem(STORAGE_CURRENT_USER); renderMainApp(); return; }
+        contentDiv.innerHTML = html;
+        attachNavSpecificEvents();
+        renderSidebarActive();
+    }
+    
+    function renderAuthScreen() {
+        return `<div class="dashboard-card" style="max-width:500px; margin:auto;"><h2 style="color:gold">🔐 WARLORDS ACCESS</h2>
+            <div><button id="showSignupBtn" style="background:maroon;">SIGN UP</button> <button id="showSigninBtn" style="background:#2e5c2e;">SIGN IN</button></div>
+            <div id="authFormContainer"></div><div id="authMessage"></div></div>`;
+    }
+    
+    function attachAuthEvents() {
+        const container = document.getElementById("authFormContainer");
+        function showSignup() { container.innerHTML = `<div class="flex-form"><input type="text" id="signupUsername" placeholder="USERNAME (ALL CAPS)"><input type="password" id="signupPassword" placeholder="Password"><input type="date" id="signupDob"><input type="text" id="partnerCode" placeholder="Partner Code"><button id="doSignupBtn">CREATE ACCOUNT</button></div>`;
+            document.getElementById("doSignupBtn")?.addEventListener("click",()=>{ const uname=document.getElementById("signupUsername").value.trim(); const pwd=document.getElementById("signupPassword").value; const dob=document.getElementById("signupDob").value; const pcode=document.getElementById("partnerCode").value; const res=registerUser(uname,pwd,dob,pcode); const msgDiv=document.getElementById("authMessage"); if(res.success){ msgDiv.innerHTML=`<span style="color:lightgreen;">✅ Signup success! Sign in.</span>`; showSignin();} else msgDiv.innerHTML=`<span style="color:red;">❌ ${res.error}</span>`;});}
+        function showSignin() { container.innerHTML=`<div class="flex-form"><input type="text" id="loginUsername" placeholder="Username"><input type="password" id="loginPassword" placeholder="Password"><button id="doSigninBtn">LOGIN</button></div>`;
+            document.getElementById("doSigninBtn")?.addEventListener("click",()=>{ const uname=document.getElementById("loginUsername").value.trim(); const pwd=document.getElementById("loginPassword").value; const res=loginUser(uname,pwd); if(res.success){ currentUser=res.user; localStorage.setItem(STORAGE_CURRENT_USER,currentUser.username); renderMainApp();} else document.getElementById("authMessage").innerHTML=`<span style="color:red;">${res.error}</span>`;});}
+        document.getElementById("showSignupBtn")?.addEventListener("click",showSignup);
+        document.getElementById("showSigninBtn")?.addEventListener("click",showSignin);
+        showSignup();
+    }
+    
+    function initNav() {
+        document.querySelectorAll('.sidebar nav ul li').forEach(li => {
+            li.addEventListener('click', () => { const nav = li.getAttribute('data-nav'); if(nav) { currentNav = nav; renderMainApp(); } });
+        });
+        document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+            document.getElementById("sidebar").classList.toggle("closed");
+        });
+    }
+    
+    document.getElementById("confirmAgeBtn").addEventListener("click", () => {
+        document.getElementById("ageGate").style.display = "none";
+        document.getElementById("appRoot").style.display = "block";
+        loadUsers();
+        const sessionUser = localStorage.getItem(STORAGE_CURRENT_USER);
+        if(sessionUser) { const found = findUserByUsername(sessionUser); if(found && getDeviceMap()[getDeviceId()] === found.username) currentUser = found; else currentUser = null; }
+        renderMainApp();
+        initNav();
+        if("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    });
+</script>
+</body>
+</html>
